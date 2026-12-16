@@ -1,6 +1,8 @@
 import { afterNextRender, Component, Inject, PLATFORM_ID } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { filter } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { ChipModule } from 'primeng/chip';
 import { ProgressBarModule } from 'primeng/progressbar';
@@ -12,6 +14,8 @@ import { MessageService } from 'primeng/api';
 import { FormsModule } from '@angular/forms';
 import { ContactService } from '../services/contact.service';
 import { CvService } from '../services/cv.service';
+import { SeoService } from './core/seo/seo.service';
+import { PageKey } from './core/seo/seo.constants';
 
 
 interface TechStack {
@@ -90,20 +94,23 @@ export class App {
     private contactService: ContactService,
     private messageService: MessageService,
     private translate: TranslateService,
+    private seo: SeoService,
+    private router: Router,
     @Inject(PLATFORM_ID) private platformId: object
   ) {
     this.translate.addLangs(['fr', 'en']);
     this.translate.setFallbackLang('fr');
 
-    this.translate.use('fr');
+    // Langue + SEO déterminés par l'URL (/, /en)
+    this.applyRouteLanguage(this.router.url);
+
+    this.router.events
+      .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
+      .subscribe((e) => this.applyRouteLanguage(e.urlAfterRedirects));
+
     if (isPlatformBrowser(this.platformId)) {
       afterNextRender(() => {
-        const savedLanguage = localStorage.getItem('language');
-
-        if (savedLanguage === 'fr' || savedLanguage === 'en') {
-          this.currentLanguage = savedLanguage;
-          this.translate.use(savedLanguage);
-        }
+        // La langue est désormais portée par l'URL (/, /en) : plus de préférence localStorage.
 
         const savedTheme = localStorage.getItem('theme');
         if (savedTheme === 'light' || savedTheme === 'dark') {
@@ -120,12 +127,23 @@ export class App {
   menuOpen = false;
 
   // --- Langue ---
-  changeLanguage(language: 'fr' | 'en'): void {
-    this.currentLanguage = language;
-    this.translate.use(language);
+  /** Déduit la langue depuis l'URL et applique tout le SEO (title, canonical, hreflang, OG, JSON-LD). */
+  private applyRouteLanguage(url: string): void {
+    const lang: PageKey = url.startsWith('/en') ? 'en' : 'fr';
+    this.currentLanguage = lang;
+    this.translate.use(lang);
+    this.seo.apply(lang);
+  }
 
+  changeLanguage(language: 'fr' | 'en'): void {
+    const target = language === 'en' ? '/en' : '/';
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem('language', language);
+    }
+    if (this.router.url !== target) {
+      this.router.navigateByUrl(target);
+    } else {
+      this.applyRouteLanguage(target);
     }
   }
 
@@ -312,7 +330,7 @@ export class App {
     {
       title: 'PROJECTS.BENIN_TOURISME.TITLE',
       description: 'PROJECTS.BENIN_TOURISME.DESCRIPTION',
-      image: 'images/projects/benin.jpeg',
+      image: 'images/projects/benin.webp',
       tech: [
         {
           name: 'Angular',
@@ -341,7 +359,7 @@ export class App {
     {
       title: 'PROJECTS.PORTFOLIO.TITLE',
       description: 'PROJECTS.PORTFOLIO.DESCRIPTION',
-      image: 'images/projects/profo.jpeg',
+      image: 'images/projects/profo.webp',
       tech: [
         {
           name: 'Angular',
@@ -358,7 +376,7 @@ export class App {
     {
       title: 'PROJECTS.AUTH_FIREBASE.TITLE',
       description: 'PROJECTS.AUTH_FIREBASE.DESCRIPTION',
-      image: 'images/projects/firebase-auth.jpg',
+      image: 'images/projects/firebase-auth.webp',
       tech: [
         {
           name: 'Angular',
@@ -375,7 +393,7 @@ export class App {
     {
       title: 'PROJECTS.EQUIPMENT.TITLE',
       description: 'PROJECTS.EQUIPMENT.DESCRIPTION',
-      image: 'images/projects/equip.jpg',
+      image: 'images/projects/equip.webp',
       tech: [
         {
           name: 'Laravel',
@@ -392,7 +410,7 @@ export class App {
     {
       title: 'PROJECTS.HELP_DESK.TITLE',
       description: 'PROJECTS.HELP_DESK.DESCRIPTION',
-      image: 'images/projects/help.jpg',
+      image: 'images/projects/help.webp',
       tech: [
         {
           name: 'Laravel API',

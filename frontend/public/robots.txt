@@ -1,0 +1,10 @@
+# robots.txt — https://profolio-fadyl.vercel.app
+User-agent: *
+Allow: /
+
+# Pas de contenu privé à exclure pour l'instant.
+# À ajouter plus tard si tu crées /admin ou /api :
+# Disallow: /api/
+# Disallow: /admin/
+
+Sitemap: https://profolio-fadyl.vercel.app/sitemap.xml

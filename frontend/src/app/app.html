@@ -8,19 +8,20 @@
       class="header__logo-icon"
       width="32"
       height="36"
-      alt=""
+      alt="Fadyl — développeur web full-stack au Bénin"
     />
     <span>Fadyl</span>
   </span>
 
   <nav class="header__nav" [class.header__nav--open]="menuOpen">
-    <a *ngFor="let link of navLinks" (click)="scrollTo(link.anchor)">{{ link.label | translate }}</a>
+    <a *ngFor="let link of navLinks" [href]="'#' + link.anchor">{{ link.label | translate }}</a>
   </nav>
 
   <div class="header__actions">
-    <button type="button" class="header__icon-btn" (click)="changeLanguage(currentLanguage === 'fr' ? 'en' : 'fr')" aria-label="Changer de langue">
+    <a class="header__icon-btn" [href]="currentLanguage === 'fr' ? '/en' : '/'" hreflang="en"
+       [attr.aria-label]="currentLanguage === 'fr' ? 'Passer en anglais (English version)' : 'Passer en français (French version)'">
       {{ currentLanguage === 'fr' ? 'EN' : 'FR' }}
-    </button>
+    </a>
 
     <button type="button" class="header__icon-btn" (click)="toggleTheme()" aria-label="Changer de thème">
       <i class="pi" [ngClass]="isDarkMode ? 'pi-sun' : 'pi-moon'"></i>
@@ -80,7 +81,11 @@
       <div class="hero__shape hero__shape--2"></div>
       <!-- <img src="profile/profil.png" alt="Photo de Fadyl" class="hero__photo" /> -->
       <div class="hero__photo-wrapper">
-        <img src="profile/profil.png" alt="Photo de Fadyl" class="hero__photo" />
+        <picture>
+          <source srcset="profile/profil.webp" type="image/webp" />
+          <img src="profile/profil.png" alt="Photo de BOURAIMA Fadyl, développeur web full-stack"
+               class="hero__photo" width="444" height="562" loading="eager" fetchpriority="high" decoding="async" />
+        </picture>
       </div>
 
       <div class="hero__floating-card hero__floating-card--top">
@@ -113,7 +118,11 @@
       </div>
 
       <div class="about__image">
-        <img src="images/workspace.png" alt="Espace de travail de Fadyl" />
+        <picture>
+          <source srcset="images/workspace.webp" type="image/webp" />
+          <img src="images/workspace.png" alt="Espace de travail de Fadyl — développement Angular et NestJS"
+               width="750" height="1166" loading="lazy" decoding="async" />
+        </picture>
       </div>
     </div>
   </section>
@@ -212,7 +221,9 @@
           <img
             *ngIf="project.image"
             [src]="project.image"
-            [alt]="(project.title | translate)"
+            [alt]="(project.title | translate) + ' — projet réalisé par Fadyl BOURAIMA'"
+            width="900" height="600"
+            loading="lazy" decoding="async"
             class="project-card__image"
           />
 
@@ -386,7 +397,7 @@
 
     <nav class="footer__col">
       <h4 class="footer__heading">{{ 'UI.FOOTER_NAV' | translate }}</h4>
-      <a *ngFor="let link of footerLinks" (click)="scrollTo(link.anchor)">{{ link.label | translate }}</a>
+      <a *ngFor="let link of footerLinks" [href]="'#' + link.anchor">{{ link.label | translate }}</a>
     </nav>
 
     <div class="footer__col">

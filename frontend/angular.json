@@ -36,7 +36,11 @@
             "server": "src/main.server.ts",
             "outputMode": "server",
             "security": {
-              "allowedHosts": []
+              "allowedHosts": [
+                "profolio-fadyl.vercel.app",
+                "localhost",
+                "*.vercel.app"
+              ]
             },
             "ssr": {
               "entry": "src/server.ts"
