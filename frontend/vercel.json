@@ -1,4 +1,8 @@
 {
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist/profolio/browser",
+  "trailingSlash": false,
   "headers": [
     {
       "source": "/(.*)",
@@ -9,7 +13,7 @@
       ]
     },
     {
-      "source": "/(images|profile|assets)/(.*)",
+      "source": "/(images|profile)/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" }
       ]
